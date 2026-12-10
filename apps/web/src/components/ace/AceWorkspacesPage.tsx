@@ -46,14 +46,30 @@ import {
 import { readableValue, ticketReference } from "./aceTicketLabels";
 
 const COLUMNS = [
-  { status: "TODO", icon: CircleDashedIcon, color: "text-muted-foreground" },
-  { status: "IN_PROGRESS", icon: Clock3Icon, color: "text-blue-600 dark:text-blue-400" },
-  { status: "IN_REVIEW", icon: CircleDotIcon, color: "text-amber-700 dark:text-amber-400" },
+  {
+    status: "TODO",
+    icon: CircleDashedIcon,
+    color: "text-secondary-label",
+    surface: "border-border bg-muted/70",
+  },
+  {
+    status: "IN_PROGRESS",
+    icon: Clock3Icon,
+    color: "text-info-foreground",
+    surface: "border-info/25 bg-info/8 dark:bg-info/12",
+  },
+  {
+    status: "IN_REVIEW",
+    icon: CircleDotIcon,
+    color: "text-warning-foreground",
+    surface: "border-warning/25 bg-warning/8 dark:bg-warning/12",
+  },
 ];
 const DONE_COLUMN = {
   status: "DONE",
   icon: CircleCheckIcon,
-  color: "text-emerald-700 dark:text-emerald-400",
+  color: "text-success-foreground",
+  surface: "border-success/25 bg-success/8 dark:bg-success/12",
 };
 const DONE_HIDDEN = "hidden";
 type DoneWindow = (typeof ACE_DONE_CREATED_WITHIN_DAYS)[number];
@@ -138,26 +154,22 @@ function TicketCard({ ticket }: { ticket: AceTicket }) {
 
 function TicketColumn({
   label,
-  icon: Icon,
-  color,
+  column: { icon: Icon, color, surface },
   tickets,
   loading = false,
 }: {
   label: string;
-  icon: typeof CircleDashedIcon;
-  color: string;
+  column: (typeof COLUMNS)[number];
   tickets: readonly AceTicket[];
   loading?: boolean;
 }) {
   const [limit, setLimit] = useState(VISIBLE_TICKETS_PER_COLUMN);
   return (
-    <section aria-label={label} className="min-w-0 rounded-xl bg-muted/40 px-2.5 pb-2.5">
-      <header className="flex h-11 items-center gap-2 px-1.5">
-        <Icon aria-hidden className={cn("size-4 shrink-0", color)} />
+    <section aria-label={label} className={cn("min-w-0 rounded-xl border px-2.5 pb-2.5", surface)}>
+      <header className={cn("flex h-11 items-center gap-2 px-1.5", color)}>
+        <Icon aria-hidden className="size-4 shrink-0" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</h2>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {tickets.length}
-        </span>
+        <span className="shrink-0 text-xs tabular-nums">{tickets.length}</span>
       </header>
       {tickets.length ? (
         <ul className="space-y-2">
@@ -190,9 +202,9 @@ function TicketColumn({
 function BoardSkeleton() {
   return (
     <div aria-hidden className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-      {COLUMNS.map(({ status }) => (
-        <div key={status} className="space-y-3 rounded-xl bg-muted/40 p-3">
-          <div className="my-2 h-3 w-24 rounded bg-muted" />
+      {COLUMNS.map(({ status, color, surface }) => (
+        <div key={status} className={cn("space-y-3 rounded-xl border p-3", surface)}>
+          <div className={cn("my-2 h-3 w-24 rounded bg-current opacity-15", color)} />
           <div className="h-24 rounded-xl border border-border bg-card" />
           <div className="h-24 rounded-xl border border-border bg-card" />
         </div>
@@ -230,9 +242,12 @@ export function AceWorkspacesPage({ detail }: { readonly detail: AceTicketDetail
       {...workspaceAreaProps("ace-workspaces", 1, gt`ACE workspaces`)}
       className="h-dvh min-h-0 overflow-hidden"
     >
-      <WorkspacePageHeader electron={isElectron} className="border-b border-border bg-background">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <Columns3Icon aria-hidden className="size-4 text-muted-foreground" />
+      <WorkspacePageHeader
+        electron={isElectron}
+        className="border-b border-ace-accent/20 bg-ace-accent/20 text-ace-accent"
+      >
+        <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          <Columns3Icon aria-hidden className="size-4 shrink-0" />
           <T>ACE workspaces</T>
         </span>
       </WorkspacePageHeader>
@@ -379,7 +394,7 @@ function AceBoard({
 
   return (
     <>
-      <div className="shrink-0 px-4 pt-6 pb-4 sm:px-6">
+      <div className="shrink-0 border-b border-ace-accent/10 bg-ace-accent/5 pt-5 pb-4 ps-(--workspace-gutter-start) pe-(--workspace-gutter-end)">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl leading-tight font-semibold tracking-tight">
@@ -416,7 +431,7 @@ function AceBoard({
               }}
             >
               <SelectTrigger aria-label={gt`ACE workspace`} size="lg" className="w-auto max-w-full">
-                <Layers3Icon aria-hidden />
+                <Layers3Icon aria-hidden className="text-ace-accent" />
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
@@ -437,7 +452,7 @@ function AceBoard({
               }}
             >
               <SelectTrigger aria-label={gt`Project`} size="lg" className="w-auto max-w-full">
-                <FolderIcon aria-hidden />
+                <FolderIcon aria-hidden className="text-ace-accent" />
                 <SelectValue placeholder={gt`Choose a project`} />
               </SelectTrigger>
               <SelectPopup>
@@ -481,7 +496,10 @@ function AceBoard({
               }
             >
               <SelectTrigger aria-label={gt`Done tickets`} size="lg" className="w-auto max-w-full">
-                <CircleCheckIcon aria-hidden />
+                <CircleCheckIcon
+                  aria-hidden
+                  className={doneWindow ? "text-success-foreground" : undefined}
+                />
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
@@ -508,7 +526,7 @@ function AceBoard({
         )}
       </div>
       <div
-        className="min-h-0 flex-1 overflow-auto px-4 pb-5 sm:px-6"
+        className="min-h-0 flex-1 overflow-auto py-4 ps-(--workspace-gutter-start) pe-(--workspace-gutter-end)"
         role="region"
         aria-label={gt`Ticket board`}
         aria-busy={loading || loadingMore || undefined}
@@ -578,14 +596,13 @@ function AceBoard({
               </p>
             )}
             <div className="grid min-h-full auto-cols-[minmax(11.5rem,1fr)] grid-flow-col gap-3">
-              {columns.map(({ status, icon, color }) => (
+              {columns.map((column) => (
                 <TicketColumn
-                  key={`${workspace?.id}:${project?.id}:${status}:${doneWindow}`}
-                  label={labels[status] ?? status}
-                  icon={icon}
-                  color={color}
-                  tickets={grouped.get(status) ?? []}
-                  loading={status === DONE_COLUMN.status && doneLoading}
+                  key={`${workspace?.id}:${project?.id}:${column.status}:${doneWindow}`}
+                  label={labels[column.status] ?? column.status}
+                  column={column}
+                  tickets={grouped.get(column.status) ?? []}
+                  loading={column.status === DONE_COLUMN.status && doneLoading}
                 />
               ))}
             </div>
