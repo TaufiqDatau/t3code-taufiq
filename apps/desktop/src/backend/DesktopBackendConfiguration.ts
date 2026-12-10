@@ -87,6 +87,8 @@ const DESKTOP_BACKEND_ENV_NAMES = [
   "T3CODE_DESKTOP_HTTPS_ENDPOINTS",
   "T3CODE_TAILSCALE_SERVE",
   "T3CODE_TAILSCALE_SERVE_PORT",
+  "ACE_PERSONAL_API_KEY",
+  "ACE_GATEWAY_API_KEY",
 ] as const;
 
 // Windows forwards these variables into WSL only through WSLENV.

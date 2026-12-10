@@ -1,6 +1,17 @@
 import * as Schema from "effect/Schema";
 import type { DatabaseMigrationProgress } from "./server.ts";
 import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
+import type {
+  AceAssignees,
+  AceConnectionStatus,
+  AceKeyMutation,
+  AceProjects,
+  AceTicketPage,
+  AceTicketPageRequest,
+  AceTicketDetailRequest,
+  AceTicketDetails,
+  AceWorkspaceList,
+} from "./aceWorkspaces.ts";
 
 import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, PortSchema, TrimmedNonEmptyString } from "./baseSchemas.ts";
@@ -1131,6 +1142,14 @@ export interface DesktopBridge {
     readonly clerkJwtTemplate: string;
     readonly relayUrl: string;
   } | null;
+  getAceConnectionStatus?: () => Promise<AceConnectionStatus>;
+  saveAceKey?: (key: string) => Promise<AceKeyMutation>;
+  removeAceKey?: () => Promise<AceKeyMutation>;
+  listAceWorkspaces?: () => Promise<AceWorkspaceList>;
+  listAceProjects?: (workspaceId: string) => Promise<AceProjects>;
+  listAceTickets?: (request: AceTicketPageRequest) => Promise<AceTicketPage>;
+  listAceAssignees?: (workspaceId: string) => Promise<AceAssignees>;
+  getAceTicketDetails?: (request: AceTicketDetailRequest) => Promise<AceTicketDetails>;
   getAppBranding: () => DesktopAppBranding | null;
   getDatabaseMigrationProgress?: () => Promise<DatabaseMigrationProgress | null>;
   /** `null` until the desktop host has read the login shell's environment; ask again later. */

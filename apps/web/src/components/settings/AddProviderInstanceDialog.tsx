@@ -29,7 +29,7 @@ import {
   usePersistEnvironmentProviderInstanceMutation,
 } from "../../hooks/useSettings";
 
-import { cn } from "../../lib/utils";
+import { cn, randomUUID } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
@@ -48,8 +48,8 @@ import { ProviderSettingsForm, deriveProviderSettingsFields } from "./ProviderSe
 import { WizardPanel, WizardPopup, WizardHeader, WizardFooter } from "../ui/wizard";
 import {
   ADD_PROVIDER_WIZARD_STEPS,
-  ACP_REGISTRY_WIZARD_STEPS,
   LOCAL_ACP_WIZARD_STEPS,
+  PROVIDER_SIGN_IN_WIZARD_STEPS,
   resolveAcpRegistryWizardNavigation,
   resolveWizardNavigation,
   updateProviderIdentityDraft,
@@ -201,6 +201,7 @@ export function AddProviderInstanceDialog({
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [createdInstanceId, setCreatedInstanceId] = useState<ProviderInstanceId | null>(null);
+  const [claudeAccountHome] = useState(() => `~/.t3/claude-accounts/${randomUUID()}`);
 
   // Reserve Codex/Claude default ids because they run before configuration; other unconfigured slots are
   // available.
@@ -243,8 +244,14 @@ export function AddProviderInstanceDialog({
   const identityStep = 1;
   const previewLabel = label.trim() || gt`${{ provider: driverOption.label }} Workspace`;
 
-  const configDraft = configByDriver[driver] ?? EMPTY_CONFIG_DRAFT;
+  const driverLocks = managedInstanceLocks(managedPolicy, driver, m);
+  const canSetClaudeHome = driver === "claudeAgent" && !driverLocks?.configKeys.has("homePath");
+  const configuredDraft = configByDriver[driver] ?? EMPTY_CONFIG_DRAFT;
+  const configDraft: Record<string, unknown> = canSetClaudeHome
+    ? { homePath: claudeAccountHome, ...configuredDraft }
+    : configuredDraft;
   const isLocalAcp = isAcpRegistry && isManualAcpConfiguration && configDraft.source === "local";
+  const signsInAfterCreate = canSetClaudeHome || (isAcpRegistry && !isLocalAcp);
   const localCommandPath =
     typeof configDraft.commandPath === "string" ? configDraft.commandPath.trim() : "";
   const manualAgentId = typeof configDraft.agentId === "string" ? configDraft.agentId.trim() : "";
@@ -380,20 +387,13 @@ export function AddProviderInstanceDialog({
     setHasAttemptedSubmit(false);
   };
 
-  // A policy that owns this driver's launch settings also rules out ChatGPT's own runtime.
-  const driverLocks = managedInstanceLocks(managedPolicy, driver, m);
-
-  // `signIn` moves on to the new instance's sign-in instead of closing, as Sign in to Codex does.
   const handleSave = async ({ signIn = false } = {}) => {
     if (!readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
     if (isSaving || createdInstanceId) return;
     setHasAttemptedSubmit(true);
     if (instanceIdError !== null || (isAcpRegistry && acpSelectionError !== null)) return;
 
-    const config =
-      driver === "codex"
-        ? { ...configByDriver[driver], setupMode: "existing" }
-        : (configByDriver[driver] ?? {});
+    const config = driver === "codex" ? { ...configDraft, setupMode: "existing" } : configDraft;
     const hasConfig = Object.keys(config).length > 0;
     const normalizedAccentColor = normalizeProviderAccentColor(accentColor);
 
@@ -426,7 +426,7 @@ export function AddProviderInstanceDialog({
       return;
     }
     onCreated?.(brandedId, driver);
-    if (signIn || (isAcpRegistry && !isLocalAcp)) {
+    if (signIn || signsInAfterCreate) {
       setCreatedInstanceId(brandedId);
       setIsSaving(false);
       setWizardStep(2);
@@ -473,7 +473,7 @@ export function AddProviderInstanceDialog({
               currentStep={wizardStep}
               summaries={wizardStepSummaries}
               instanceIdError={instanceIdError}
-              steps={isLocalAcp ? LOCAL_ACP_WIZARD_STEPS : ACP_REGISTRY_WIZARD_STEPS}
+              steps={isLocalAcp ? LOCAL_ACP_WIZARD_STEPS : PROVIDER_SIGN_IN_WIZARD_STEPS}
               disabled={isSaving || isPreparingRegistryAgent || createdInstanceId !== null}
               identityStep={1}
               prerequisite={{ step: 0, error: acpSelectionError }}
@@ -484,7 +484,8 @@ export function AddProviderInstanceDialog({
               currentStep={wizardStep}
               summaries={wizardStepSummaries}
               instanceIdError={instanceIdError}
-              disabled={isSaving || isPreparingRegistryAgent}
+              steps={createdInstanceId ? PROVIDER_SIGN_IN_WIZARD_STEPS : ADD_PROVIDER_WIZARD_STEPS}
+              disabled={isSaving || isPreparingRegistryAgent || createdInstanceId !== null}
               onNavigation={applyWizardNavigation}
             />
           )}
@@ -810,7 +811,7 @@ export function AddProviderInstanceDialog({
                 >
                   {isSaving
                     ? gt`Adding...`
-                    : isAcpRegistry && !isLocalAcp
+                    : signsInAfterCreate
                       ? gt`Continue to sign-in`
                       : gt`Add instance`}
                 </Button>

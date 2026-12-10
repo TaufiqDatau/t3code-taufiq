@@ -36,8 +36,9 @@ export function ProviderWizardAuthenticationStep({
   const signedIn =
     provider?.auth.status === "authenticated" ||
     (provider?.auth.status === "unknown" && auth?.phase === "succeeded");
-  const isDiscovering = !signedIn && !query.error && auth?.methods === undefined;
   const canAuthenticate = (auth?.methods?.length ?? 0) > 0;
+  const isDiscovering =
+    !signedIn && !query.error && (auth?.methods === undefined || (!provider && canAuthenticate));
 
   return (
     <>

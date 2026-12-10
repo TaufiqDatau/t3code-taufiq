@@ -68,6 +68,7 @@ import {
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
+  Columns3Icon,
   CornerLeftUpIcon,
   FileSearchIcon,
   FolderGit2Icon,
@@ -1855,6 +1856,19 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(changeAppearanceItem);
 
   actionItems.push(themeEditorItem);
+
+  if (window.desktopBridge?.listAceWorkspaces) {
+    actionItems.push({
+      kind: "action",
+      value: "action:ace-workspaces",
+      searchTerms: ["ace", "kanban", "tickets", "workspace", "board"],
+      title: gt`Open ACE workspaces`,
+      icon: <Columns3Icon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/ace-workspaces" });
+      },
+    });
+  }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

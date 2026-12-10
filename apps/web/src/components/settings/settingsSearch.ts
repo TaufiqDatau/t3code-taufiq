@@ -1597,6 +1597,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("add pair backend host code ssh config agent tunnel saved t3 connect")],
   },
   {
+    id: "ace-workspaces",
+    title: msg("ACE workspaces"),
+    to: "/settings/connections",
+    desktopOnly: true,
+    searchTerms: [msg("ACE personal API key kanban tickets")],
+  },
+  {
     id: "load-balancing",
     title: msg("Load balancing"),
     to: "/settings/connections",

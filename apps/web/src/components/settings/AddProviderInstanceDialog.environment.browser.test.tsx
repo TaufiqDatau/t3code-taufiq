@@ -135,6 +135,42 @@ function setup() {
 }
 
 describe("AddProviderInstanceDialog environment routing", () => {
+  it("opens Claude sign-in for a new home even when the default account already exists", async () => {
+    setup();
+    settingsHooks.read.mockReturnValue({
+      providerInstances: {
+        claudeAgent: { driver: "claudeAgent", config: { homePath: "~/.claude-work" } },
+      },
+    });
+    await using _screen = await render(dialog());
+    await act(async () =>
+      [...document.querySelectorAll<HTMLElement>('[role="radio"]')]
+        .find((option) => option.textContent?.trim() === "Claude")!
+        .click(),
+    );
+    await click("Next");
+    await type("#add-provider-label", "Claude Personal");
+    await click("Next");
+
+    const homePath = input("#add-provider-claudeAgent-homePath").value;
+    expect(homePath).toMatch(/^~\/\.t3\/claude-accounts\/[\da-f-]+$/u);
+    await type("#add-provider-claudeAgent-homePath", "");
+    await click("Continue to sign-in");
+
+    expect(settingsHooks.useMutation).toHaveBeenCalledWith(remoteEnvironmentId);
+    expect(settingsHooks.mutate).toHaveBeenCalledExactlyOnceWith({
+      operation: "create",
+      instanceId: "claudeAgent_claude_personal",
+      instance: {
+        driver: "claudeAgent",
+        enabled: true,
+        displayName: "Claude Personal",
+        config: { homePath },
+      },
+    });
+    expect(signInStep()?.textContent).toContain("remote-device/claudeAgent_claude_personal");
+  });
+
   it("chooses an unused identity for another account without replacing configured instances", async () => {
     setup();
     settingsHooks.read.mockReturnValue({

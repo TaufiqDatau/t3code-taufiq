@@ -13,14 +13,14 @@ Click **Set up** next to Claude Code on the Welcome page, or open Claude Code in
 
 ## Multiple accounts and presets
 
-Isolate separate Claude accounts or router presets with distinct `CLAUDE_CONFIG_DIR` directories:
+In T3 Code on web or desktop, open **Settings → Providers → Add provider → Claude**. Give the account a label such as **Claude Work**, then choose **Continue to sign-in**. T3 Code gives the new instance its own Claude config directory. Choose the labeled instance in the model picker when starting a new thread.
+
+To bring an existing Claude account or router preset, enter its directory under **CLAUDE_CONFIG_DIR path**. On mobile, use **Add Claude account** and enter a directory where you've already signed in. To prepare a directory on the machine running T3 Code:
 
 ```bash
 mkdir -p ~/.claude_personal
 CLAUDE_CONFIG_DIR=~/.claude_personal claude auth login
 ```
-
-Add a second Claude instance in **Settings → Providers** (or **Add Claude account** on mobile) pointing **CLAUDE_CONFIG_DIR path** to `~/.claude_personal` (leave empty for the default directory). Always use `CLAUDE_CONFIG_DIR` rather than `HOME` so system keychain paths stay intact.
 
 - Existing threads can only switch between Claude instances sharing the same config directory.
 - Put API keys and endpoint overrides in **Environment variables** (not **Launch arguments**).

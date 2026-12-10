@@ -1,4 +1,12 @@
 export const PICK_FOLDER_CHANNEL = "desktop:pick-folder";
+export const LIST_ACE_WORKSPACES_CHANNEL = "desktop:list-ace-workspaces";
+export const LIST_ACE_PROJECTS_CHANNEL = "desktop:list-ace-projects";
+export const LIST_ACE_TICKETS_CHANNEL = "desktop:list-ace-tickets";
+export const LIST_ACE_ASSIGNEES_CHANNEL = "desktop:list-ace-assignees";
+export const GET_ACE_TICKET_DETAILS_CHANNEL = "desktop:get-ace-ticket-details";
+export const GET_ACE_CONNECTION_STATUS_CHANNEL = "desktop:get-ace-connection-status";
+export const SAVE_ACE_KEY_CHANNEL = "desktop:save-ace-key";
+export const REMOVE_ACE_KEY_CHANNEL = "desktop:remove-ace-key";
 export const TO_LOCAL_BACKEND_PATH_CHANNEL = "desktop:to-local-backend-path";
 export const SET_NOTIFICATION_BADGE_CHANNEL = "desktop:set-notification-badge";
 export const PICK_PROJECT_FAVICON_CHANNEL = "desktop:pick-project-favicon";

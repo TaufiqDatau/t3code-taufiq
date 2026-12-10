@@ -112,6 +112,17 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   connectConfig: __T3CODE_BUILD_CONNECT_CONFIG__,
   isCustomFrontend: () => ipcRenderer.sendSync(IpcChannels.IS_CUSTOM_FRONTEND_CHANNEL) === true,
   restoreBundledFrontend: () => ipcRenderer.invoke(IpcChannels.RESTORE_BUNDLED_FRONTEND_CHANNEL),
+  getAceConnectionStatus: () => ipcRenderer.invoke(IpcChannels.GET_ACE_CONNECTION_STATUS_CHANNEL),
+  saveAceKey: (key) => ipcRenderer.invoke(IpcChannels.SAVE_ACE_KEY_CHANNEL, key),
+  removeAceKey: () => ipcRenderer.invoke(IpcChannels.REMOVE_ACE_KEY_CHANNEL),
+  listAceWorkspaces: () => ipcRenderer.invoke(IpcChannels.LIST_ACE_WORKSPACES_CHANNEL),
+  listAceProjects: (workspaceId) =>
+    ipcRenderer.invoke(IpcChannels.LIST_ACE_PROJECTS_CHANNEL, { workspaceId }),
+  listAceTickets: (request) => ipcRenderer.invoke(IpcChannels.LIST_ACE_TICKETS_CHANNEL, request),
+  listAceAssignees: (workspaceId) =>
+    ipcRenderer.invoke(IpcChannels.LIST_ACE_ASSIGNEES_CHANNEL, { workspaceId }),
+  getAceTicketDetails: (request) =>
+    ipcRenderer.invoke(IpcChannels.GET_ACE_TICKET_DETAILS_CHANNEL, request),
   getDatabaseMigrationProgress: () =>
     ipcRenderer.invoke(IpcChannels.GET_DATABASE_MIGRATION_PROGRESS_CHANNEL),
   getAppBranding: () => {

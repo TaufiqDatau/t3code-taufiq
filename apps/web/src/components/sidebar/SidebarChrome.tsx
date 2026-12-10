@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  Columns3Icon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -318,6 +324,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+  const aceActive = useLocation({ select: (location) => location.pathname === "/ace-workspaces" });
+  const { isMobile, setOpenMobile } = useSidebarMobile();
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -326,6 +334,23 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
+      {window.desktopBridge?.listAceWorkspaces ? (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={aceActive}
+              render={
+                <Link to="/ace-workspaces" onClick={() => isMobile && setOpenMobile(false)} />
+              }
+            >
+              <Columns3Icon aria-hidden />
+              <span>
+                <T>ACE workspaces</T>
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      ) : null}
       <SidebarUtilityMenu />
     </SidebarFooter>
   );

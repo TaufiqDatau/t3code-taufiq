@@ -61,6 +61,22 @@ openssl rand -hex 32
 
 Restart `vp run dev --share` and open its printed pairing URL once per browser profile. Never commit or publish the token or startup URLs. Desktop and non-dev servers ignore it; see [environment auth](../internals/04_environment-auth.md#reusable-dev-credential).
 
+### ACE workspaces
+
+Configure the ACE endpoint before connecting an account. For development, set these values in the repository’s gitignored `.env.local` and restart `vp run dev:desktop`. For a packaged app, put them in `ace.env` in the app’s data folder (`~/.t3/userdata/ace.env`, or `$T3CODE_HOME/userdata/ace.env`). The app reads that file each time it checks the connection, so no restart is needed. Values set in the environment that launches the app take precedence over the file. The file holds the gateway key, so make it readable only by you (`chmod 600`). The app does not export these values to agents or terminals it starts.
+
+```dotenv
+ACE_API_URL=https://apigw.dexagroup.com/ace/api
+ACE_GATEWAY_API_KEY=<gateway key when required>
+ACE_WEB_URL=https://ace.dexagroup.com
+```
+
+`ACE_API_URL` includes the API path. `ACE_GATEWAY_API_KEY` is optional for a direct `ace-api` instance and required when its gateway expects an `api-key` header. `ACE_WEB_URL` is optional and defaults to the URL above. The Electron main process sends the credentials to ACE and returns ticket summaries to the board. ACE applies the permissions of the personal API key’s account.
+
+Open **ACE workspaces** in the desktop sidebar, paste a personal API key, and choose **Connect and save**. The desktop app validates the key and saves it encrypted in the local desktop profile. To replace or remove it, open **Settings → Environments** under **Connections**, then find **ACE workspaces** under **This app**. If you previously set `ACE_PERSONAL_API_KEY` in your launch environment, remove it there and enter the key in the app.
+
+The board lists the projects the connected ACE account belongs to and loads tickets only after one is chosen. By default it requests only To do, In progress, and In review tickets. Done tickets load on request, limited to those created in the last 7, 30, or 90 days. Tickets display as each page arrives. In development, check the desktop launch output for `ACE HTTP response`, `ACE HTTP request failed`, `ACE ticket page received`, and `ACE product access`. These entries show the endpoint, HTTP status or failure, ticket page progress, and the product role ACE reports when a ticket opens. Electron makes the requests in its main process, outside the renderer's Network tab.
+
 ## Checks
 
 - `vp run check:changed` — CI's fast checks for your branch (format, lint, knip, i18n catalogs, affected typechecks, nearby tests, and React Compiler coverage).

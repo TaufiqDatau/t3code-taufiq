@@ -9,12 +9,7 @@ import { Alert, AlertDescription } from "../ui/alert";
 const MULTIPLE_ACCOUNTS_FAQ_URL =
   "https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md#can-i-add-a-bunch-of-accounts-for-one-provider";
 
-const PROVIDER_NAMES = new Map<string, string>([
-  ["codex", "Codex"],
-  ["claudeAgent", "Claude"],
-]);
-
-/** Shown while adding a Claude or Codex account when the environment already has one signed in. */
+/** Shown while adding a Codex account when the environment already has one signed in. */
 export function MultipleAccountsNote({
   environmentId,
   driver,
@@ -23,9 +18,9 @@ export function MultipleAccountsNote({
   readonly driver: ProviderDriverKind;
 }) {
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
-  const providerName = PROVIDER_NAMES.get(driver);
+  const providerName = "Codex";
   const hasSignedInAccount =
-    providerName !== undefined &&
+    driver === "codex" &&
     providers?.some(
       (provider) => provider.driver === driver && provider.auth.status === "authenticated",
     );

@@ -1,4 +1,5 @@
 import { startFileDrag } from "./methods/fileDrag.ts";
+import * as AceWorkspacesIpc from "./methods/aceWorkspaces.ts";
 import * as Effect from "effect/Effect";
 
 import { receiveProviderAuthCallback, cancelProviderAuthCallback } from "./methods/providerAuth.ts";
@@ -108,6 +109,14 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(AppActivationIpc.setReady);
   yield* ipc.handle(AppActivationIpc.complete);
   yield* ipc.handle(WebLinksIpc.setReady);
+  yield* ipc.handle(AceWorkspacesIpc.listWorkspaces);
+  yield* ipc.handle(AceWorkspacesIpc.listProjects);
+  yield* ipc.handle(AceWorkspacesIpc.listTickets);
+  yield* ipc.handle(AceWorkspacesIpc.listAssignees);
+  yield* ipc.handle(AceWorkspacesIpc.getTicketDetails);
+  yield* ipc.handle(AceWorkspacesIpc.getConnectionStatus);
+  yield* ipc.handle(AceWorkspacesIpc.saveKey);
+  yield* ipc.handle(AceWorkspacesIpc.removeKey);
 
   yield* ipc.handleSync(takeLegacyLocalStorage);
   yield* ipc.handle(completeLegacyLocalStorage);
