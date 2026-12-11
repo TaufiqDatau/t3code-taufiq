@@ -112,6 +112,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   connectConfig: __T3CODE_BUILD_CONNECT_CONFIG__,
   isCustomFrontend: () => ipcRenderer.sendSync(IpcChannels.IS_CUSTOM_FRONTEND_CHANNEL) === true,
   restoreBundledFrontend: () => ipcRenderer.invoke(IpcChannels.RESTORE_BUNDLED_FRONTEND_CHANNEL),
+  chooseCustomFrontend: () => ipcRenderer.invoke(IpcChannels.CHOOSE_CUSTOM_FRONTEND_CHANNEL),
   getAceConnectionStatus: () => ipcRenderer.invoke(IpcChannels.GET_ACE_CONNECTION_STATUS_CHANNEL),
   saveAceKey: (key) => ipcRenderer.invoke(IpcChannels.SAVE_ACE_KEY_CHANNEL, key),
   removeAceKey: () => ipcRenderer.invoke(IpcChannels.REMOVE_ACE_KEY_CHANNEL),
