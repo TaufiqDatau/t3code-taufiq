@@ -86,7 +86,6 @@ import { isHostPath } from "@t3tools/shared/path";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
-import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { buildFileReviewComment, type ReviewCommentContext } from "~/reviewCommentContext";
 import { assetEnvironment } from "~/state/assets";
@@ -1296,12 +1295,14 @@ function RenderedMarkdownSurface({
 }
 
 function renderedToggleLabel(
-  mode: "mermaid" | "html" | "table",
+  mode: "markdown" | "mermaid" | "html" | "table",
   rendered: boolean,
   resolve: MessageResolver,
 ): string {
   if (mode === "mermaid")
     return rendered ? resolve(msg("Show Mermaid source")) : resolve(msg("Show rendered diagram"));
+  if (mode === "markdown")
+    return rendered ? resolve(msg("Show markdown source")) : resolve(msg("Show rendered markdown"));
   if (mode === "table") return rendered ? resolve(msg("Show source")) : resolve(msg("Show table"));
   return rendered ? resolve(msg("Show HTML source")) : resolve(msg("Show rendered page"));
 }
@@ -1438,7 +1439,7 @@ function FilePreviewPanelContent({
   });
   const [renderMarkdownPreferred, setRenderMarkdownPreferred] = useLocalStorage(
     RENDER_MARKDOWN_STORAGE_KEY,
-    true,
+    false,
     Schema.Boolean,
   );
   const [renderBrowserFilePreferred, setRenderBrowserFilePreferred] = useLocalStorage(
@@ -1475,19 +1476,23 @@ function FilePreviewPanelContent({
   const renderTable = tableDelimiter !== null && renderTablePreferred && revealHandled;
   const renderedMode = isMermaid
     ? ("mermaid" as const)
-    : tableDelimiter
-      ? ("table" as const)
-      : isHtml
-        ? ("html" as const)
-        : null;
+    : isMarkdown
+      ? ("markdown" as const)
+      : tableDelimiter
+        ? ("table" as const)
+        : isHtml
+          ? ("html" as const)
+          : null;
   // Document and binary file previews render their own actions, including the rendered toggle.
   const rendersDocumentPreview =
     !isMedia && !renderBrowserFile && (isDocument || file.readError?.failure === "binary_file");
   const canToggleRendered =
     previewPath !== null &&
     attachment === undefined &&
+    renderedMode !== null &&
     // HTML keeps it: it swaps in the browser preview, which the document preview cannot.
-    (isHtml || !rendersDocumentPreview);
+    (isHtml || !rendersDocumentPreview) &&
+    (!isMarkdown || markdownRenderable);
   const showsRawText =
     previewPath !== null &&
     !isMedia &&
@@ -1497,7 +1502,7 @@ function FilePreviewPanelContent({
     !(tableDelimiter && renderTable) &&
     !renderBrowserFile &&
     !isDocument;
-  const canEditSource =
+  const mayOpenEditor =
     previewPath !== null &&
     !isHostFile &&
     canWriteFiles &&
@@ -1508,8 +1513,8 @@ function FilePreviewPanelContent({
     !isDocument &&
     !renderBrowserFile &&
     !renderMermaid &&
+    !(isMarkdown && renderMarkdown) &&
     !(tableDelimiter && renderTable);
-  const mayOpenEditor = canEditSource && !renderMarkdown;
   const copyableContents =
     previewPath !== null &&
     !isMedia &&
@@ -1578,7 +1583,13 @@ function FilePreviewPanelContent({
     if (!path || path.endsWith("/")) return;
     requestWorkspaceFocus({ area: "panel", selector: "[data-file-content-focus]" });
   };
-  const rendered = isMermaid ? renderMermaid : tableDelimiter ? renderTable : renderBrowserFile;
+  const rendered = isMermaid
+    ? renderMermaid
+    : isMarkdown
+      ? renderMarkdown
+      : tableDelimiter
+        ? renderTable
+        : renderBrowserFile;
   const setRenderedPreferred = isMermaid
     ? setRenderMermaidPreferred
     : isMarkdown
@@ -1586,14 +1597,6 @@ function FilePreviewPanelContent({
       : tableDelimiter
         ? setRenderTablePreferred
         : setRenderBrowserFilePreferred;
-  const selectRenderedMode = (showRendered: boolean) => {
-    setRenderedPreferred(showRendered);
-    setHandledReveal(
-      showRendered && relativePath !== null
-        ? { path: relativePath, requestId: revealRequestId }
-        : null,
-    );
-  };
   const canOpenInBrowser =
     canOperatePreview &&
     previewPath !== null &&
@@ -1773,26 +1776,19 @@ function FilePreviewPanelContent({
               <WrapTextIcon className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
-          {canToggleRendered && markdownRenderable && file.data ? (
-            <ToggleGroup
-              aria-label={gt`Markdown mode`}
-              className="shrink-0"
-              value={[renderMarkdown ? "view" : "source"]}
-              onValueChange={([mode]) => {
-                if (mode !== undefined) selectRenderedMode(mode === "view");
-              }}
-            >
-              <Toggle value="view">{gt({ context: "verb, read a file" })`View`}</Toggle>
-              <Toggle value="source">
-                {canEditSource ? gt`Edit` : gt({ context: "file source code" })`Source`}
-              </Toggle>
-            </ToggleGroup>
-          ) : null}
           {canToggleRendered && renderedMode ? (
             <FileSurfaceAction
               label={renderedToggleLabel(renderedMode, rendered, m)}
               pressed={rendered}
-              onPress={() => selectRenderedMode(!rendered)}
+              onPress={() => {
+                const pressed = !rendered;
+                setRenderedPreferred(pressed);
+                setHandledReveal(
+                  pressed && relativePath !== null
+                    ? { path: relativePath, requestId: revealRequestId }
+                    : null,
+                );
+              }}
             >
               {rendered ? (
                 <Code2Icon className="size-3.5" />
