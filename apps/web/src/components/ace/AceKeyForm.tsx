@@ -10,7 +10,7 @@ import { changeAceKey } from "./aceConnection";
 export function useAceConnectionMessages() {
   const gt = useGT();
   return {
-    configuration: gt`Add ACE_API_URL to ace.env in the T3 Code data folder (~/.t3/userdata), or set it in the app’s launch environment.`,
+    configuration: gt`Add ACE_API_URL to ace.env in the T4 Kode data folder (~/.t3/userdata), or set it in the app’s launch environment.`,
     "needs-key": gt`Enter an ACE personal API key to connect.`,
     "invalid-key": gt`Enter a valid ACE personal API key.`,
     unauthorized: gt`ACE rejected these credentials. Check your personal key or ask your administrator to verify the gateway key.`,

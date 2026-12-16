@@ -1,21 +1,21 @@
 # Claude
 
-T3 Code drives your Claude Code installation, login, skills, and plugins.
+T4 Kode drives your Claude Code installation, login, skills, and plugins.
 
 ## Set up Claude Code
 
-Click **Set up** next to Claude Code on the Welcome page, or open Claude Code in **Settings → Providers**. T3 Code installs Claude Code with Anthropic's installer if it is missing, then starts Claude Code's own sign-in.
+Click **Set up** next to Claude Code on the Welcome page, or open Claude Code in **Settings → Providers**. T4 Kode installs Claude Code with Anthropic's installer if it is missing, then starts Claude Code's own sign-in.
 
-- Sign-in happens at claude.ai in your browser. T3 Code never asks for your Claude password.
-- **Another device**: claude.ai shows a code after you sign in. Paste it into T3 Code.
+- Sign-in happens at claude.ai in your browser. T4 Kode never asks for your Claude password.
+- **Another device**: claude.ai shows a code after you sign in. Paste it into T4 Kode.
 - **Sign-in method**: Choose **Claude subscription** or **Anthropic Console**.
 - You can still run `claude auth login` yourself, or choose **Do it in a terminal instead**. See [provider setup](./install.md#providers).
 
 ## Multiple accounts and presets
 
-In T3 Code on web or desktop, open **Settings → Providers → Add provider → Claude**. Give the account a label such as **Claude Work**, then choose **Continue to sign-in**. T3 Code gives the new instance its own Claude config directory. Choose the labeled instance in the model picker when starting a new thread.
+In T4 Kode on web or desktop, open **Settings → Providers → Add provider → Claude**. Give the account a label such as **Claude Work**, then choose **Continue to sign-in**. T4 Kode gives the new instance its own Claude config directory. Choose the labeled instance in the model picker when starting a new thread.
 
-To bring an existing Claude account or router preset, enter its directory under **CLAUDE_CONFIG_DIR path**. On mobile, use **Add Claude account** and enter a directory where you've already signed in. To prepare a directory on the machine running T3 Code:
+To bring an existing Claude account or router preset, enter its directory under **CLAUDE_CONFIG_DIR path**. On mobile, use **Add Claude account** and enter a directory where you've already signed in. To prepare a directory on the machine running T4 Kode:
 
 ```bash
 mkdir -p ~/.claude_personal
@@ -46,11 +46,11 @@ CLAUDE_CONFIG_DIR=~/.claude_personal claude auth login
 ## Skills and MCP sign-in
 
 - **Skills**: Loaded from `<CLAUDE_CONFIG_DIR>/skills`, the project's `.claude/skills` (config dir wins on name collisions), and enabled Claude plugins (e.g. `plugin:review`). Invoke via `$`. Send `disable-model-invocation` skills one per message.
-- **MCP OAuth**: When a Claude MCP server needs sign-in, click **Sign in** on the thread notice, approve in your browser, and paste the final redirect URL into T3 Code (**Finish sign-in**). Connectors added on `claude.ai` authenticate there instead.
+- **MCP OAuth**: When a Claude MCP server needs sign-in, click **Sign in** on the thread notice, approve in your browser, and paste the final redirect URL into T4 Kode (**Finish sign-in**). Connectors added on `claude.ai` authenticate there instead.
 
 ## Claude in Chrome
 
-To use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome) in T3 Code threads, add `--chrome` to **Launch arguments** in the Claude instance settings (applies to new sessions). Requires a direct Anthropic `/login` plan—not supported with API keys, `setup-token`, Bedrock/Vertex, or WSL.
+To use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome) in T4 Kode threads, add `--chrome` to **Launch arguments** in the Claude instance settings (applies to new sessions). Requires a direct Anthropic `/login` plan—not supported with API keys, `setup-token`, Bedrock/Vertex, or WSL.
 
 ## OpenRouter and local routers
 

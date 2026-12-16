@@ -30,7 +30,7 @@ const imageProps = {
   jsonLd={[
     softwareJsonLd(messagesFor(locale).layout.defaultDescription),
     breadcrumbJsonLd([
-      { name: "T3 Code", path: localizedHref(locale, "/") },
+      { name: "T4 Kode", path: localizedHref(locale, "/") },
       { name: t.breadcrumb, path: localizedHref(locale, "/download") },
     ]),
   ]}
@@ -53,6 +53,7 @@ const imageProps = {
         </span>
         <h1 class="heading">{t.heading}</h1>
       </div>
+      <p class="head-meta">{t.description}</p>
       <div class="channel-toggle" role="tablist" aria-label={t.channelLabel} data-rise style="--d:90ms">
         <span class="channel-thumb" aria-hidden="true"></span>
         <button type="button" role="tab" data-channel="stable" aria-selected="true">{t.stable}</button>

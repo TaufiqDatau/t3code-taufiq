@@ -87,7 +87,7 @@ export function AceTicketDetails({
             </h1>
             <p className="text-sm text-muted-foreground">
               {failure === "forbidden"
-                ? gt`Only members of this project can open its tickets in T3 Code.`
+                ? gt`Only members of this project can open its tickets in T4 Kode.`
                 : messages[failure]}
             </p>
             <Button size="sm" variant="outline" onClick={details.refresh}>

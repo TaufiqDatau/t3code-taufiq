@@ -1,41 +1,19 @@
-import { ANDROID_PLAY_STORE_URL, GITHUB_REPOSITORY_URL, IOS_APP_STORE_URL } from "./site";
-
 export const SITE_ORIGIN = "https://t3.codes";
-export const SITE_NAME = "T3 Code";
+export const SITE_NAME = "T4 Kode";
 export const SITE_TAGLINE = "The open-source control plane for coding agents";
-
-// The canonical set of official properties. Search engines and AI answer engines read `sameAs`
-// to tie an entity to its real homes, which is the signal a look-alike domain cannot copy.
-export const OFFICIAL_PROFILES = [
-  GITHUB_REPOSITORY_URL,
-  IOS_APP_STORE_URL,
-  ANDROID_PLAY_STORE_URL,
-  "https://discord.gg/jn4EGJjrvv",
-] as const;
 
 export type JsonLd = Record<string, unknown>;
 
-const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 
 export const absoluteUrl = (pathname: string): string => new URL(pathname, SITE_ORIGIN).href;
-
-export const organizationJsonLd = (): JsonLd => ({
-  "@type": "Organization",
-  "@id": ORGANIZATION_ID,
-  name: "T3 Tools Inc",
-  url: SITE_ORIGIN,
-  logo: absoluteUrl("/apple-touch-icon.png"),
-  sameAs: ["https://github.com/pingdotgg"],
-});
 
 export const websiteJsonLd = (): JsonLd => ({
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   name: SITE_NAME,
   url: SITE_ORIGIN,
-  publisher: { "@id": ORGANIZATION_ID },
 });
 
 export const softwareJsonLd = (description: string): JsonLd => ({
@@ -44,14 +22,11 @@ export const softwareJsonLd = (description: string): JsonLd => ({
   name: SITE_NAME,
   description,
   url: SITE_ORIGIN,
-  downloadUrl: absoluteUrl("/download"),
   applicationCategory: "DeveloperApplication",
   operatingSystem: "macOS, Windows, Linux, iOS, Android",
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  publisher: { "@id": ORGANIZATION_ID },
-  sameAs: [...OFFICIAL_PROFILES],
 });
 
 export const breadcrumbJsonLd = (items: ReadonlyArray<{ name: string; path: string }>): JsonLd => ({
